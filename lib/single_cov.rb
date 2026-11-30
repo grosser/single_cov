@@ -137,7 +137,7 @@ module SingleCov
 
       case framework
       when :minitest
-        return if minitest_running_subset_of_tests?(ARGV)
+        return if minitest_running_subset_of_tests?(ARGV, {})
       when :rspec
         return if rspec_running_subset_of_tests?
       else
@@ -152,7 +152,7 @@ module SingleCov
         # a plugin since setup can run inside of Minitest.run (rails 8.1+ loads tests in process_args)
         Minitest.extensions |= ["single_cov"]
         def Minitest.plugin_single_cov_init(options)
-          # hooks the composite since plugins like minitest-reporters replace its reporters
+          # override passed? on the composite since plugins like minitest-reporters replace its reporters
           reporter.extend(SingleCov::MinitestReporter).single_cov_options = options
         end
       else
@@ -294,8 +294,8 @@ module SingleCov
     end
 
     # do not record or verify when only running selected tests since it would be missing data
-    def minitest_running_subset_of_tests?(argv, options = {})
-      # via parsed options (-n / -e), MT 5 vs MT 6
+    def minitest_running_subset_of_tests?(argv, options)
+      # via parsed options: -n is :filter in MT 5 or :include in MT 6, -e is :exclude
       options[:filter] || options[:include] || options[:exclude] ||
 
       # via direct option (ruby test.rb -n /foo/)
@@ -316,7 +316,6 @@ module SingleCov
       # via rails 8.1+ test with line numbers, which rails filters itself
       (
         defined?(Rails::TestUnit::Runner) &&
-        Rails::TestUnit::Runner.respond_to?(:filters) &&
         Rails::TestUnit::Runner.filters.any? { |_file, lines| lines.any? }
       )
     end
