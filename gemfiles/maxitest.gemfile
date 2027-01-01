@@ -1,0 +1,5 @@
+# frozen_string_literal: true
+source "https://rubygems.org"
+gemspec path: ".."
+gem "maxitest"
+gem "simplecov", "~> 0.22.0" # simplecov 1.x breaks SingleCov.coverage_results
