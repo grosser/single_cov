@@ -157,7 +157,7 @@ module SingleCov
         end
       else
         override_at_exit do |status, _exception|
-          if main_process? && status == 0 && !report_at_exit
+          if main_process? && status == 0 && report_at_exit == false
             exit 1
           end
         end
@@ -166,6 +166,7 @@ module SingleCov
 
     def report_at_exit
       return unless enabled?
+      return if focused_tests?
       results = coverage_results
       generate_report results
       SingleCov.all_covered?(results)
@@ -318,6 +319,11 @@ module SingleCov
         defined?(Rails::TestUnit::Runner) &&
         Rails::TestUnit::Runner.filters.any? { |_file, lines| lines.any? }
       )
+    end
+
+    # maxitest fit/fdescribe/fcontext are declared after setup, so this can only be checked when reporting
+    def focused_tests?
+      defined?(Maxitest::Focus) && Maxitest::Focus.active?
     end
 
     def rspec_running_subset_of_tests?
