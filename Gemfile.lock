@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    single_cov (2.3.0)
+    single_cov (2.4.0)
 
 GEM
   remote: https://rubygems.org/
@@ -75,4 +75,4 @@ DEPENDENCIES
   single_cov!
 
 BUNDLED WITH
-   4.1.4
+   2.7.2
