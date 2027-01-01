@@ -173,6 +173,15 @@ describe SingleCov do
         expect(result).to_not include "uncovered"
       end
 
+      it "does not complain when maxitest focuses tests" do
+        fake_focus = "module Maxitest; module Focus; def self.active? = true; end; end\n"
+        change_file("test/a_test.rb", "require 'minitest/autorun'", "#{fake_focus}require 'minitest/autorun'") do
+          result = sh "ruby test/a_test.rb"
+          assert_tests_finished_normally(result)
+          expect(result).to_not include "uncovered"
+        end
+      end
+
       it "does not complain when only running selected tests via = option" do
         result = sh "ruby test/a_test.rb -n=/a/"
         assert_tests_finished_normally(result)
