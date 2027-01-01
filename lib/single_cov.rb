@@ -258,7 +258,7 @@ module SingleCov
 
     # do not ask for coverage when SimpleCov already does or it conflicts
     def coverage_results
-      if defined?(SimpleCov) && (result = SimpleCov.instance_variable_get(:@result))
+      if defined?(SimpleCov) && (result = simplecov_result)
         result = result.original_result
         # singlecov 1.18+ puts string "lines" into the result that we cannot read
         if result.each_value.first.is_a?(Hash)
@@ -267,6 +267,15 @@ module SingleCov
         result
       else
         Coverage.result
+      end
+    end
+
+    # simplecov 1.x keeps the result in current_run, older versions in @result
+    def simplecov_result
+      if SimpleCov.respond_to?(:current_run)
+        SimpleCov.current_run.result
+      else
+        SimpleCov.instance_variable_get(:@result)
       end
     end
 

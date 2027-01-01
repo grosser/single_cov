@@ -416,7 +416,7 @@ describe SingleCov do
         result = sh "ruby test/a_test.rb"
         assert_tests_finished_normally(result)
         expect(result).to include "Coverage report generated" # SimpleCov
-        expect(result).to include "Line Coverage: 100.0% (3 / 3)" # SimpleCov
+        expect(result).to match(/Line [Cc]overage: (100.0% \(3 \/ 3\)|3 \/ 3 \(100.00%\))/) # SimpleCov 0.x / 1.x
       end
 
       it "complains when coverage is bad" do
@@ -424,7 +424,7 @@ describe SingleCov do
           result = sh "ruby test/a_test.rb", fail: true
           assert_tests_finished_normally(result)
           expect(result).to include "Coverage report generated" # SimpleCov
-          expect(result).to include "Line Coverage: 80.0% (4 / 5)" # SimpleCov
+          expect(result).to match(/Line [Cc]overage: (80.0% \(4 \/ 5\)|4 \/ 5 \(80.00%\))/) # SimpleCov 0.x / 1.x
           expect(result).to include "(1 current vs 0 configured)" # SingleCov
         end
       end
