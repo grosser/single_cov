@@ -71,6 +71,8 @@ module SingleCov
       if errors.size >= MAX_OUTPUT
         errors[MAX_OUTPUT..-1] = "... coverage output truncated (use SINGLE_COV_MAX_OUTPUT=999 to expand)"
       end
+      # With 2>&1, buffered test output can leave the last progress dot next to the first error.
+      $stdout.flush if @error_logger.equal?($stderr) && $stdout.is_a?(IO) && !$stdout.closed?
       @error_logger.puts errors
 
       errors.all? { |l| warning?(l) }

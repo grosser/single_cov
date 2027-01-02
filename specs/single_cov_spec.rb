@@ -132,7 +132,7 @@ describe SingleCov do
         result = sh "ruby test/a_test.rb"
         assert_tests_finished_normally(result)
         message = "lib/a.rb has less uncovered lines (0 current vs 1 configured), decrement configured uncovered?"
-        expect(result).to include message
+        expect(result).to include "\n#{message}"
       end
 
       it "warns once with minitest loaded before" do
@@ -164,7 +164,7 @@ describe SingleCov do
       it "complains" do
         result = sh "ruby test/a_test.rb", fail: true
         assert_tests_finished_normally(result)
-        expect(result).to include "uncovered"
+        expect(result).to include "\nlib/a.rb new uncovered lines introduced"
       end
 
       it "does not complain when only running selected tests via option" do
@@ -207,7 +207,7 @@ describe SingleCov do
         it "complains" do
           result = sh "bin/rails_8_1 test test/a_test.rb", fail: true
           assert_tests_finished_normally(result)
-          expect(result).to include "uncovered"
+          expect(result).to include "\nlib/a.rb new uncovered lines introduced"
         end
 
         it "complains when another plugin replaces the reporters" do # like minitest-reporters
@@ -464,7 +464,7 @@ describe SingleCov do
         it "complains when branch coverage is missing" do
           change_file("lib/a.rb", "i == 0", "i != i") do
             result = sh "ruby test/a_test.rb", fail: true
-            expect(result).to include ".lib/a.rb new uncovered lines introduced (1 current vs 0 configured)"
+            expect(result).to include "\nlib/a.rb new uncovered lines introduced (1 current vs 0 configured)"
             expect(result).to include "lib/a.rb:4:19-23"
           end
         end
@@ -482,7 +482,7 @@ describe SingleCov do
         it "does not complain about branch being missing when line is not covered" do
           change_file("lib/a.rb", "end", "end\ndef b\n2.times { |i| rand if i == 0 }\nend\n") do
             result = sh "ruby test/a_test.rb", fail: true
-            expect(result).to include ".lib/a.rb new uncovered lines introduced (1 current vs 0 configured)"
+            expect(result).to include "\nlib/a.rb new uncovered lines introduced (1 current vs 0 configured)"
             expect(result).to include "lib/a.rb:7"
           end
         end
@@ -491,8 +491,8 @@ describe SingleCov do
           change_file("lib/a.rb", "if i == 0", "if i == 0 if i if 0 == 0 if 1 == 0") do
             result = sh "ruby test/a_test.rb", fail: true
             # different ruby versions sort these differently, but we only care about all being there
-            expect(result.scan(/^\.?lib\/a.rb.*/).sort).to eq [
-              ".lib/a.rb new uncovered lines introduced (4 current vs 0 configured)",
+            expect(result.scan(/^lib\/a\.rb.*/).sort).to eq [
+              "lib/a.rb new uncovered lines introduced (4 current vs 0 configured)",
               "lib/a.rb:4:19-23",
               "lib/a.rb:4:19-33 # else",
               "lib/a.rb:4:19-38 # else",
@@ -504,7 +504,7 @@ describe SingleCov do
         it "complains about missing else coverage" do
           change_file("lib/a.rb", "2.times", "1.times") do
             result = sh "ruby test/a_test.rb", fail: true
-            expect(result).to include ".lib/a.rb new uncovered lines introduced (1 current vs 0 configured)"
+            expect(result).to include "\nlib/a.rb new uncovered lines introduced (1 current vs 0 configured)"
             expect(result).to include "lib/a.rb:4:19-33 # else"
           end
         end
